@@ -194,6 +194,13 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
                 }
 
                 @Override
+                public void onDrawerSlide(@NonNull View drawerView, float slideOffset) {
+                    if (navigationRail != null) {
+                        navigationRail.onDrawerSlide(toolbar, slideOffset);
+                    }
+                }
+
+                @Override
                 public void onDrawerStateChanged(int newState) {
                     if (navigationRail != null && newState != DrawerLayout.STATE_IDLE
                             && !drawerLayout.isDrawerOpen(navDrawer)) {

@@ -7,5 +7,4 @@
     android:minWidth="48dp"
     android:minHeight="48dp"
     android:background="?attr/selectableItemBackgroundBorderless"
-    android:contentDescription="@string/drawer_open"
-    android:src="@drawable/ic_nav_rail_menu" />
+    android:contentDescription="@string/drawer_open" />
