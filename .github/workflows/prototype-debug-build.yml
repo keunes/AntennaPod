@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - ci/navigation-rail-prototype-debug
+      - claude/antennapod-nav-rail-labels-tpz5ew
 
 jobs:
   build:

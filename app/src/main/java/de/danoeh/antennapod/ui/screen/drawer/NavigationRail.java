@@ -5,6 +5,8 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ImageButton;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.IdRes;
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.navigation.NavigationBarView;
@@ -15,6 +17,16 @@ import de.danoeh.antennapod.event.FeedListUpdateEvent;
 import de.danoeh.antennapod.model.feed.FeedItemFilter;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
+import de.danoeh.antennapod.ui.screen.AddFeedFragment;
+import de.danoeh.antennapod.ui.screen.AllEpisodesFragment;
+import de.danoeh.antennapod.ui.screen.FavoritesFragment;
+import de.danoeh.antennapod.ui.screen.InboxFragment;
+import de.danoeh.antennapod.ui.screen.PlaybackHistoryFragment;
+import de.danoeh.antennapod.ui.screen.download.CompletedDownloadsFragment;
+import de.danoeh.antennapod.ui.screen.home.HomeFragment;
+import de.danoeh.antennapod.ui.screen.queue.QueueFragment;
+import de.danoeh.antennapod.ui.screen.subscriptions.SubscriptionFragment;
+import de.danoeh.antennapod.ui.statistics.StatisticsFragment;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -32,13 +44,58 @@ public class NavigationRail {
     private final Context context;
     private Disposable badgeLoader = null;
 
+    private final ImageButton menuButton;
+
     public NavigationRail(NavigationRailView navigationRailView) {
         this.navigationRailView = navigationRailView;
         this.context = navigationRailView.getContext();
         View header = navigationRailView.getHeaderView();
-        if (header != null) {
-            header.findViewById(R.id.navigationRailMenuButton).setOnClickListener(v -> onMenuButtonClicked());
+        menuButton = header != null ? header.findViewById(R.id.navigationRailMenuButton) : null;
+        if (menuButton != null) {
+            menuButton.setOnClickListener(v -> onMenuButtonClicked());
         }
+        updateMenuButton();
+    }
+
+    /**
+     * Icons that switch from outlined to filled when the item is selected (state_checked),
+     * as in the Material 3 navigation rail guidelines.
+     */
+    private static @DrawableRes int getRailDrawable(String tag) {
+        switch (tag) {
+            case HomeFragment.TAG:
+                return R.drawable.ic_nav_rail_home;
+            case QueueFragment.TAG:
+                return R.drawable.ic_nav_rail_queue;
+            case InboxFragment.TAG:
+                return R.drawable.ic_nav_rail_inbox;
+            case AllEpisodesFragment.TAG:
+                return R.drawable.ic_nav_rail_episodes;
+            case CompletedDownloadsFragment.TAG:
+                return R.drawable.ic_nav_rail_downloads;
+            case PlaybackHistoryFragment.TAG:
+                return R.drawable.ic_nav_rail_history;
+            case SubscriptionFragment.TAG:
+                return R.drawable.ic_nav_rail_subscriptions;
+            case StatisticsFragment.TAG:
+                return R.drawable.ic_nav_rail_statistics;
+            case AddFeedFragment.TAG:
+                return R.drawable.ic_nav_rail_add_feed;
+            case FavoritesFragment.TAG:
+                return R.drawable.ic_nav_rail_favorites;
+            default:
+                return NavigationNames.getDrawable(tag);
+        }
+    }
+
+    /** Shows "menu" when collapsed and "menu_open" when expanded. */
+    protected void updateMenuButton() {
+        if (menuButton == null) {
+            return;
+        }
+        boolean expanded = navigationRailView.isExpanded();
+        menuButton.setImageResource(expanded ? R.drawable.ic_nav_rail_menu_open : R.drawable.ic_nav_rail_menu);
+        menuButton.setContentDescription(context.getString(expanded ? R.string.drawer_close : R.string.drawer_open));
     }
 
     public void buildMenu() {
@@ -50,11 +107,11 @@ public class NavigationRail {
         for (String tag : drawerItems) {
             MenuItem item = menu.add(0, NavigationNames.getBottomNavigationItemId(tag),
                     0, context.getString(NavigationNames.getLabel(tag)));
-            item.setIcon(NavigationNames.getDrawable(tag));
+            item.setIcon(getRailDrawable(tag));
         }
         MenuItem settingsItem = menu.add(0, R.id.bottom_navigation_settings,
                 0, context.getString(R.string.settings_label));
-        settingsItem.setIcon(R.drawable.ic_settings);
+        settingsItem.setIcon(R.drawable.ic_nav_rail_settings);
         navigationRailView.setOnItemSelectedListener(itemSelectedListener);
         updateBadge();
     }
@@ -83,6 +140,7 @@ public class NavigationRail {
         } else {
             navigationRailView.expand();
         }
+        updateMenuButton();
     }
 
     private void updateBadge() {

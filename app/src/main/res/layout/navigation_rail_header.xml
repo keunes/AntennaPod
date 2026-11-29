@@ -7,4 +7,4 @@
     android:layout_marginStart="16dp"
     android:background="?attr/selectableItemBackgroundBorderless"
     android:contentDescription="@string/drawer_open"
-    android:src="@drawable/ic_menu" />
+    android:src="@drawable/ic_nav_rail_menu" />

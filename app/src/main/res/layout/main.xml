@@ -46,11 +46,13 @@
 
         <com.google.android.material.navigationrail.NavigationRailView
             android:id="@+id/navigationRail"
+            style="@style/Widget.Material3Expressive.NavigationRailView"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_gravity="start"
             android:background="?attr/colorSurfaceContainer"
             app:expanded="true"
+            app:labelVisibilityMode="labeled"
             app:scrollingEnabled="true"
             app:headerLayout="@layout/navigation_rail_header"
             app:paddingTopSystemWindowInsets="true"
