@@ -15,12 +15,14 @@
         android:orientation="horizontal"
         android:layout_weight="1">
 
-        <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/navDrawerFragment"
-            android:layout_width="300dp"
+        <com.google.android.material.navigationrail.NavigationRailView
+            android:id="@+id/navigationRail"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_gravity="start"
-            android:orientation="vertical" />
+            app:scrollingEnabled="true"
+            app:headerLayout="@layout/navigation_rail_header"
+            app:paddingTopSystemWindowInsets="true"
+            app:paddingBottomSystemWindowInsets="true" />
 
         <View
             android:layout_width="1dp"

@@ -6,7 +6,6 @@ import android.content.res.Configuration;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.MenuItem;
@@ -72,6 +71,7 @@ import de.danoeh.antennapod.ui.screen.download.DownloadLogFragment;
 import de.danoeh.antennapod.ui.screen.drawer.BottomNavigation;
 import de.danoeh.antennapod.ui.screen.drawer.NavDrawerFragment;
 import de.danoeh.antennapod.ui.screen.drawer.NavigationNames;
+import de.danoeh.antennapod.ui.screen.drawer.NavigationRail;
 import de.danoeh.antennapod.ui.screen.episode.ItemPagerFragment;
 import de.danoeh.antennapod.ui.screen.feed.FeedItemlistFragment;
 import de.danoeh.antennapod.ui.screen.home.HomeFragment;
@@ -108,6 +108,7 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
     private @Nullable DrawerLayout drawerLayout;
     private @Nullable ActionBarDrawerToggle drawerToggle;
     private BottomNavigation bottomNavigation;
+    private NavigationRail navigationRail;
     private View navDrawer;
     private ViewPagerBottomSheetBehavior<FragmentContainerView> sheetBehavior;
     private BottomSheetBackPressedCallback bottomSheetBackPressedCallback;
@@ -129,7 +130,7 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         checkFirstLaunch();
 
         drawerLayout = findViewById(R.id.drawer_layout);
-        navDrawer = findViewById(R.id.navDrawerFragment);
+        navDrawer = findViewById(R.id.navigationRail);
         bottomNavigation = new BottomNavigation(findViewById(R.id.bottomNavigationView)) {
             @Override
             public void onItemSelected(@IdRes int itemId) {
@@ -153,7 +154,30 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         } else {
             bottomNavigation.hide();
             bottomNavigation = null;
-            setNavDrawerSize();
+            navigationRail = new NavigationRail(findViewById(R.id.navigationRail)) {
+                @Override
+                public void onItemSelected(@IdRes int itemId) {
+                    if (itemId == R.id.bottom_navigation_settings) {
+                        if (drawerLayout != null) {
+                            drawerLayout.closeDrawer(navDrawer);
+                        }
+                        startActivity(new Intent(MainActivity.this, PreferenceActivity.class));
+                        return;
+                    }
+                    loadFragment(NavigationNames.getBottomNavigationFragmentTag(itemId), null);
+                }
+
+                @Override
+                public void onMenuButtonClicked() {
+                    if (drawerLayout != null) {
+                        drawerLayout.closeDrawer(navDrawer);
+                    } else {
+                        super.onMenuButtonClicked();
+                    }
+                }
+            };
+            navigationRail.buildMenu();
+            navigationRail.onCreateView();
         }
         openDefaultPageBackPressedCallback = new OpenDefaultPageBackPressedCallback();
         if (drawerLayout != null) {
@@ -202,8 +226,6 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         }
 
         FragmentTransaction transaction = fm.beginTransaction();
-        NavDrawerFragment navDrawerFragment = new NavDrawerFragment();
-        transaction.replace(R.id.navDrawerFragment, navDrawerFragment, NavDrawerFragment.TAG);
         AudioPlayerFragment audioPlayerFragment = new AudioPlayerFragment();
         transaction.replace(R.id.audioplayerFragment, audioPlayerFragment, AudioPlayerFragment.TAG);
         transaction.commit();
@@ -367,6 +389,9 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         if (bottomNavigation != null) {
             bottomNavigation.onDestroyView();
         }
+        if (navigationRail != null) {
+            navigationRail.onDestroyView();
+        }
     }
 
     private void checkFirstLaunch() {
@@ -479,6 +504,9 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         if (bottomNavigation != null) {
             bottomNavigation.updateSelectedItem(tag);
         }
+        if (navigationRail != null) {
+            navigationRail.updateSelectedItem(tag);
+        }
         loadFragment(createFragmentInstance(tag, args));
     }
 
@@ -516,6 +544,9 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         if (navigationTag != null && bottomNavigation != null) {
             bottomNavigation.updateSelectedItem(navigationTag);
         }
+        if (navigationTag != null && navigationRail != null) {
+            navigationRail.updateSelectedItem(navigationTag);
+        }
         getSupportFragmentManager().beginTransaction()
                 .hide(getSupportFragmentManager().findFragmentByTag(MAIN_FRAGMENT_TAG))
                 .add(R.id.main_content_view, fragment, MAIN_FRAGMENT_TAG)
@@ -547,29 +578,11 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         if (drawerToggle != null) { // Tablet layout does not have a drawer
             drawerToggle.onConfigurationChanged(newConfig);
         }
-        setNavDrawerSize();
 
         @StyleRes int requiredTheme = ThemeSwitcher.getNoTitleTheme(this);
         if (requiredTheme != lastTheme) {
             restartActivity();
         }
-    }
-
-    private void setNavDrawerSize() {
-        if (drawerToggle == null) { // Tablet layout does not have a drawer
-            return;
-        }
-        float screenPercent = getResources().getInteger(R.integer.nav_drawer_screen_size_percent) * 0.01f;
-        int width = (int) (getScreenWidth() * screenPercent);
-        int maxWidth = (int) getResources().getDimension(R.dimen.nav_drawer_max_screen_size);
-
-        navDrawer.getLayoutParams().width = Math.min(width, maxWidth);
-    }
-
-    private int getScreenWidth() {
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        return displayMetrics.widthPixels;
     }
 
     @Override
@@ -599,6 +612,10 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         if (lastTheme != ThemeSwitcher.getNoTitleTheme(this)
                 || hasBottomNavigation != UserPreferences.isBottomNavigationEnabled()) {
             restartActivity();
+        }
+        if (navigationRail != null) {
+            navigationRail.buildMenu();
+            navigationRail.updateSelectedItem(NavDrawerFragment.getLastNavFragment(this));
         }
         if (UserPreferences.getHiddenDrawerItems().contains(NavDrawerFragment.getLastNavFragment(this))) {
             loadFragment(UserPreferences.getDefaultPage(), null);
