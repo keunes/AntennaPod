@@ -109,6 +109,7 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
     private @Nullable ActionBarDrawerToggle drawerToggle;
     private BottomNavigation bottomNavigation;
     private NavigationRail navigationRail;
+    private @Nullable MaterialToolbar toolbar;
     private View navDrawer;
     private ViewPagerBottomSheetBehavior<FragmentContainerView> sheetBehavior;
     private BottomSheetBackPressedCallback bottomSheetBackPressedCallback;
@@ -190,6 +191,14 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
                 @Override
                 public void onDrawerClosed(View drawerView) {
                     updateMainBackCallbackEnabledState();
+                }
+
+                @Override
+                public void onDrawerStateChanged(int newState) {
+                    if (navigationRail != null && newState != DrawerLayout.STATE_IDLE
+                            && !drawerLayout.isDrawerOpen(navDrawer)) {
+                        navigationRail.alignMenuButtonWith(toolbar);
+                    }
                 }
             });
         }
@@ -362,6 +371,7 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
 
     @Override
     public void setupToolbarToggle(@NonNull MaterialToolbar toolbar, boolean displayUpArrow) {
+        this.toolbar = toolbar;
         if (drawerLayout != null) { // Tablet layout does not have a drawer
             if (drawerToggle != null) {
                 drawerLayout.removeDrawerListener(drawerToggle);

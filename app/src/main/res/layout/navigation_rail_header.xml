@@ -4,7 +4,8 @@
     android:id="@+id/navigationRailMenuButton"
     android:layout_width="48dp"
     android:layout_height="48dp"
-    android:layout_marginStart="16dp"
+    android:minWidth="48dp"
+    android:minHeight="48dp"
     android:background="?attr/selectableItemBackgroundBorderless"
     android:contentDescription="@string/drawer_open"
     android:src="@drawable/ic_nav_rail_menu" />
