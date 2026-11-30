@@ -115,6 +115,7 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
     private BottomSheetBackPressedCallback bottomSheetBackPressedCallback;
     private OnBackPressedCallback openDefaultPageBackPressedCallback;
     private int lastTheme = 0;
+    private boolean navigationRailModal;
     private Insets systemBarInsets = Insets.NONE;
     private boolean openPlayerWhenVisible = false;
 
@@ -132,6 +133,7 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
 
         drawerLayout = findViewById(R.id.drawer_layout);
         navDrawer = findViewById(R.id.navigationRail);
+        navigationRailModal = getResources().getBoolean(R.bool.navigation_rail_modal);
         bottomNavigation = new BottomNavigation(findViewById(R.id.bottomNavigationView)) {
             @Override
             public void onItemSelected(@IdRes int itemId) {
@@ -599,6 +601,9 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         @StyleRes int requiredTheme = ThemeSwitcher.getNoTitleTheme(this);
         if (requiredTheme != lastTheme) {
             restartActivity();
+        } else if (navigationRail != null
+                && navigationRailModal != getResources().getBoolean(R.bool.navigation_rail_modal)) {
+            recreate();
         }
     }
 
